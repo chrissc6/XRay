@@ -44,10 +44,7 @@ public class ValidateCommand : ICommand
             ruleSet = FileValidator.GetBuiltInRuleSet(ruleSetName);
         }
 
-        if (!args.Quiet)
-        {
-            Console.Error.WriteLine($"Validating: {Path.GetFileName(filePath)} with ruleset '{ruleSet.Name}'");
-        }
+        args.WriteStatus($"Validating: {Path.GetFileName(filePath)} with ruleset '{ruleSet.Name}'");
 
         var validator = new FileValidator();
         var extractionMode = (args.Mode ?? "full").ToLowerInvariant() switch
@@ -74,10 +71,7 @@ public class ValidateCommand : ICommand
         if (!string.IsNullOrEmpty(args.OutFile))
         {
             await File.WriteAllTextAsync(args.OutFile, outputText);
-            if (!args.Quiet)
-            {
-                Console.Error.WriteLine($"Output written to: {args.OutFile}");
-            }
+            args.WriteStatus($"Output written to: {args.OutFile}");
         }
         else
         {

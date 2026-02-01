@@ -26,10 +26,7 @@ public class InspectCommand : ICommand
             return 1;
         }
 
-        if (!args.Quiet)
-        {
-            Console.Error.WriteLine($"Inspecting: {filePath}");
-        }
+        args.WriteStatus($"Inspecting: {filePath}");
 
         var extractionMode = (args.Mode ?? "summary").ToLowerInvariant() switch
         {
@@ -69,10 +66,7 @@ public class InspectCommand : ICommand
         if (!string.IsNullOrEmpty(args.OutFile))
         {
             await File.WriteAllTextAsync(args.OutFile, outputText);
-            if (!args.Quiet)
-            {
-                Console.Error.WriteLine($"Output written to: {args.OutFile}");
-            }
+            args.WriteStatus($"Output written to: {args.OutFile}");
         }
         else
         {

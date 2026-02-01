@@ -34,10 +34,7 @@ public class DiffCommand : ICommand
             return 1;
         }
 
-        if (!args.Quiet)
-        {
-            Console.Error.WriteLine($"Comparing: {Path.GetFileName(file1)} vs {Path.GetFileName(file2)}");
-        }
+        args.WriteStatus($"Comparing: {Path.GetFileName(file1)} vs {Path.GetFileName(file2)}");
 
         var differ = new FileDiffer();
         var extractionMode = (args.Mode ?? "full").ToLowerInvariant() switch
@@ -64,10 +61,7 @@ public class DiffCommand : ICommand
         if (!string.IsNullOrEmpty(args.OutFile))
         {
             await File.WriteAllTextAsync(args.OutFile, outputText);
-            if (!args.Quiet)
-            {
-                Console.Error.WriteLine($"Output written to: {args.OutFile}");
-            }
+            args.WriteStatus($"Output written to: {args.OutFile}");
         }
         else
         {

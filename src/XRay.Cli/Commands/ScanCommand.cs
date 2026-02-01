@@ -27,10 +27,7 @@ public class ScanCommand : ICommand
             return 1;
         }
 
-        if (!args.Quiet)
-        {
-            Console.Error.WriteLine($"Scanning: {folderPath}");
-        }
+        args.WriteStatus($"Scanning: {folderPath}");
 
         var extractionMode = (args.Mode ?? "summary").ToLowerInvariant() switch
         {
@@ -67,10 +64,7 @@ public class ScanCommand : ICommand
             )).ToArray();
         }
 
-        if (!args.Quiet)
-        {
-            Console.Error.WriteLine($"Found {files.Length} file(s) to process");
-        }
+        args.WriteStatus($"Found {files.Length} file(s) to process");
 
         var inspector = new FileInspector(enableOcr: args.EnableOcr ?? false);
         var results = new List<EvidencePack>();
@@ -81,10 +75,7 @@ public class ScanCommand : ICommand
         {
             try
             {
-                if (!args.Quiet)
-                {
-                    Console.Error.WriteLine($"  Processing: {Path.GetFileName(file)}");
-                }
+                args.WriteStatus($"  Processing: {Path.GetFileName(file)}");
 
                 var pack = await inspector.InspectAsync(file, options);
                 results.Add(pack);
@@ -95,10 +86,7 @@ public class ScanCommand : ICommand
             catch (Exception ex)
             {
                 errorCount++;
-                if (!args.Quiet)
-                {
-                    Console.Error.WriteLine($"  Error: {ex.Message}");
-                }
+                args.WriteStatus($"  Error: {ex.Message}");
             }
         }
 
@@ -118,20 +106,14 @@ public class ScanCommand : ICommand
         if (!string.IsNullOrEmpty(args.OutFile))
         {
             await File.WriteAllTextAsync(args.OutFile, outputText);
-            if (!args.Quiet)
-            {
-                Console.Error.WriteLine($"Output written to: {args.OutFile}");
-            }
+            args.WriteStatus($"Output written to: {args.OutFile}");
         }
         else
         {
             Console.WriteLine(outputText);
         }
 
-        if (!args.Quiet)
-        {
-            Console.Error.WriteLine($"Scan complete: {results.Count} files, {errorCount} errors");
-        }
+        args.WriteStatus($"Scan complete: {results.Count} files, {errorCount} errors");
 
         return errorCount > 0 ? 2 : 0;
     }

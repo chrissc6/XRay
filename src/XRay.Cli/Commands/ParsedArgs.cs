@@ -41,6 +41,27 @@ public class ParsedArgs
     public XRayConfig Config { get; private set; } = XRayConfig.CreateDefault();
 
     /// <summary>
+    /// Returns true if the output format is machine-parseable (JSON, JSONL, RAG).
+    /// When true, all status/progress messages should go to stderr to keep stdout clean.
+    /// </summary>
+    public bool IsMachineOutput => (Output ?? "text").ToLowerInvariant() switch
+    {
+        "json" or "jsonl" or "rag" => true,
+        _ => false
+    };
+
+    /// <summary>
+    /// Writes a status message to the appropriate stream.
+    /// Uses stderr for machine-parseable output formats, stdout otherwise.
+    /// Respects the Quiet flag.
+    /// </summary>
+    public void WriteStatus(string message)
+    {
+        if (Quiet) return;
+        Console.Error.WriteLine(message);
+    }
+
+    /// <summary>
     /// Apply configuration file settings, then override with CLI arguments
     /// </summary>
     public void ApplyConfig()

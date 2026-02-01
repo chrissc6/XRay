@@ -27,19 +27,20 @@ public class WatchCommand : ICommand
 
         var includePattern = args.Include ?? "*.*";
         
-        Console.WriteLine($"[bold blue]XRay Watcher[/]");
-        Console.WriteLine($"Watching: {folderPath}");
-        Console.WriteLine($"Pattern: {includePattern}");
-        Console.WriteLine($"Output: {args.Output}");
-        Console.WriteLine($"Press Ctrl+C to stop...");
-        Console.WriteLine();
+        // Status messages go to stderr to keep stdout clean for machine output
+        Console.Error.WriteLine($"XRay Watcher");
+        Console.Error.WriteLine($"Watching: {folderPath}");
+        Console.Error.WriteLine($"Pattern: {includePattern}");
+        Console.Error.WriteLine($"Output: {args.Output ?? "text"}");
+        Console.Error.WriteLine($"Press Ctrl+C to stop...");
+        Console.Error.WriteLine();
 
         var cts = new CancellationTokenSource();
         Console.CancelKeyPress += (s, e) =>
         {
             e.Cancel = true;
             cts.Cancel();
-            Console.WriteLine("\nStopping watcher...");
+            Console.Error.WriteLine("\nStopping watcher...");
         };
 
         var inspector = new FileInspector();
@@ -97,7 +98,7 @@ public class WatchCommand : ICommand
             try
             {
                 var timestamp = DateTime.Now.ToString("HH:mm:ss");
-                Console.WriteLine($"[{timestamp}] Processing: {Path.GetFileName(filePath)}");
+                Console.Error.WriteLine($"[{timestamp}] Processing: {Path.GetFileName(filePath)}");
 
                 var pack = await inspector.InspectAsync(filePath, options, cts.Token);
 
@@ -108,11 +109,11 @@ public class WatchCommand : ICommand
                     var outputPath = Path.Combine(outputDir, outputFileName);
                     var json = JsonSerializer.Serialize(pack, new JsonSerializerOptions(jsonOptions) { WriteIndented = true });
                     await File.WriteAllTextAsync(outputPath, json);
-                    Console.WriteLine($"  → Saved: {outputFileName} ({pack.Status})");
+                    Console.Error.WriteLine($"  → Saved: {outputFileName} ({pack.Status})");
                 }
                 else
                 {
-                    // Print to console
+                    // Print to console - JSON/machine output goes to stdout, status to stderr
                     var outputFormat = (args.Output ?? "text").ToLowerInvariant();
                     var prettyPrint = args.Pretty ?? false;
                     var output = outputFormat switch
@@ -144,7 +145,7 @@ public class WatchCommand : ICommand
             // Expected when Ctrl+C is pressed
         }
 
-        Console.WriteLine("Watcher stopped.");
+        Console.Error.WriteLine("Watcher stopped.");
         return 0;
     }
 }
