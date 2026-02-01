@@ -2,7 +2,6 @@
 
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)]()
 
 > **Universal File Reader CLI** — Extract, inspect, and normalize data from any file type into structured "Evidence Packs" for agent-assisted workflows, automation, and analysis.
 
@@ -12,17 +11,23 @@ XRay is a command-line tool that reads virtually any file format and outputs a n
 
 ## 🚀 Quick Start
 
+### Run from Source
+
 ```bash
-# Clone and build
 git clone https://github.com/chrissc6/XRay.git
 cd XRay
 dotnet build
 
-# Run directly
+# Inspect a file
 dotnet run --project src/XRay.Cli -- report.xlsx
 dotnet run --project src/XRay.Cli -- document.pdf -o json
+```
 
-# Or install as global tool (see Installation below)
+### After Installing as Global Tool
+
+See [Installation](#-installation) to set up the `xray` command, then:
+
+```bash
 xray report.xlsx
 xray diff old.xlsx new.xlsx
 xray validate data.xlsx --ruleset excel
@@ -365,8 +370,6 @@ XRay/
 ├── tests/
 │   ├── XRay.Core.Tests/              # Core library tests
 │   └── XRay.Cli.Tests/               # CLI tests
-├── .github/workflows/                # CI/CD
-├── PLAN.md                           # Development roadmap
 ├── QUICKSTART.md                     # Getting started guide
 └── README.md                         # This file
 ```

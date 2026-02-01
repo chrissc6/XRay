@@ -36,7 +36,6 @@ dotnet tool install --global --add-source ./nupkg XRay.Cli
 
 # Verify installation
 xray --version
-# Output: XRay v1.0.0
 
 # Now run from anywhere
 xray myfile.xlsx
@@ -417,7 +416,7 @@ xray huge-file.zip -m metadata
 ## 📚 Next Steps
 
 1. **Read the full [README.md](README.md)** for complete documentation
-2. **Explore validation rules** in [PLAN.md](PLAN.md)
+2. **Explore the validation ruleset examples** in `sample-rules.json`
 3. **Check out the source code** in `src/` folder
 
 ---
