@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
+using Microsoft.Extensions.DependencyInjection;
 using XRay.Core.Detection;
 using XRay.Core.Extractors;
 using XRay.Core.Models;
@@ -19,6 +20,7 @@ public class FileInspector
     /// </summary>
     /// <param name="extractors">Extractors injected via DI</param>
     /// <param name="mimeDetector">MIME type detector</param>
+    [ActivatorUtilitiesConstructor]
     public FileInspector(IEnumerable<IExtractor> extractors, IMimeDetector mimeDetector)
     {
         _extractors = extractors.OrderBy(e => e.Priority).ToList();

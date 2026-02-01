@@ -31,8 +31,13 @@ public static class ServiceCollectionExtensions
         // Register all extractors
         services.AddExtractors(config);
 
-        // Register core services
-        services.AddTransient<FileInspector>();
+        // Register core services with explicit constructor selection
+        services.AddTransient<FileInspector>(sp =>
+        {
+            var extractors = sp.GetServices<IExtractor>();
+            var mimeDetector = sp.GetRequiredService<IMimeDetector>();
+            return new FileInspector(extractors, mimeDetector);
+        });
         services.AddTransient<FileValidator>();
         services.AddTransient<FileDiffer>();
 
