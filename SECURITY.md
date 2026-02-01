@@ -25,6 +25,9 @@ We aim to respond within 48 hours and will work with you to understand and addre
 XRay processes arbitrary files, which carries inherent risks:
 
 - **Archive extraction**: Includes zip-bomb protection (configurable limits on file count and total size)
+- **Path traversal protection**: Archive entry names are sanitized using `Path.GetFileName()` to strip directory components, preventing `../` attacks from escaping the temp extraction directory
+- **SQL injection protection**: All database queries in ResultStore use parameterized queries (`AddWithValue()`) - no string concatenation for user data
+- **Read-only database mode**: When inspecting SQLite files, DatabaseExtractor opens them with `Mode=ReadOnly` to prevent any modifications
 - **File size limits**: Configurable via `ExtractionOptions.MaxBytes`
 - **Timeout protection**: Operations timeout after configurable duration
 - **No code execution**: XRay reads and parses files but does not execute embedded code
