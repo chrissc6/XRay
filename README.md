@@ -50,6 +50,7 @@ xray validate data.xlsx --ruleset excel
 | **📊 File Comparison**      | Diff command with metadata, text, and structure comparison |
 | **📁 Archive Support**      | Extract from ZIP, RAR, 7z, TAR with zip-bomb protection    |
 | **🔤 OCR Integration**      | Optional Tesseract OCR for image text extraction           |
+| **🔗 MCP Server**           | Model Context Protocol server for direct AI agent integration |
 
 ---
 
@@ -557,7 +558,46 @@ dotnet tool install --global --add-source ./nupkg XRay.Cli
 
 ---
 
-## 📝 License
+## � MCP Server (AI Agent Integration)
+
+XRay includes an MCP (Model Context Protocol) server that allows AI agents to directly access file inspection capabilities without shelling out to the CLI.
+
+### Building the MCP Server
+
+```bash
+dotnet build src/XRay.Mcp
+```
+
+### Available Tools
+
+| Tool | Description |
+|------|-------------|
+| `xray_inspect` | Inspect a file and extract contents, metadata, and structure |
+| `xray_scan` | Scan a directory and inspect all matching files |
+| `xray_diff` | Compare two files and show differences |
+| `xray_validate` | Validate a file against a ruleset |
+| `xray_metadata` | Get file metadata only (fast inspection) |
+
+### Claude Desktop Configuration
+
+Add to your `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "xray": {
+      "command": "dotnet",
+      "args": ["C:/path/to/XRay.Mcp.dll"]
+    }
+  }
+}
+```
+
+📖 **See [src/XRay.Mcp/README.md](src/XRay.Mcp/README.md) for full documentation.**
+
+---
+
+## �📝 License
 
 MIT License - see [LICENSE](LICENSE) for details.
 
@@ -575,6 +615,7 @@ Built with:
 - [DiffPlex](https://github.com/mmanela/diffplex) - Text diffing
 - [Tesseract](https://github.com/tesseract-ocr/tesseract) - OCR engine
 - [Mime-Detective](https://github.com/MediatedCommunications/Mime-Detective) - Magic-byte file detection
+- [ModelContextProtocol](https://github.com/modelcontextprotocol/csharp-sdk) - MCP server SDK
 
 ---
 
