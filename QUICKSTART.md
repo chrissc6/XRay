@@ -6,20 +6,43 @@ Get up and running with XRay in 5 minutes.
 
 ## 📦 Installation
 
-### Step 1: Install XRay
+### Option A: Build and Run from Source
 
 ```bash
-dotnet tool install --global XRay.Cli
+# Clone the repository
+git clone https://github.com/chrissc6/XRay.git
+cd XRay
+
+# Build
+dotnet build
+
+# Run directly (use -- to pass arguments)
+dotnet run --project src/XRay.Cli -- myfile.xlsx
+dotnet run --project src/XRay.Cli -- --version
 ```
 
-### Step 2: Verify Installation
+### Option B: Install as Global Tool (Local Package)
 
 ```bash
+# Clone and build
+git clone https://github.com/chrissc6/XRay.git
+cd XRay
+
+# Create NuGet package
+dotnet pack src/XRay.Cli -c Release -o ./nupkg
+
+# Install globally from local package
+dotnet tool install --global --add-source ./nupkg XRay.Cli
+
+# Verify installation
 xray --version
 # Output: XRay v1.0.0
+
+# Now run from anywhere
+xray myfile.xlsx
 ```
 
-That's it! You're ready to go.
+To uninstall: `dotnet tool uninstall --global XRay.Cli`
 
 ---
 
@@ -29,6 +52,8 @@ That's it! You're ready to go.
 
 ```bash
 xray myfile.xlsx
+# Or if running from source:
+dotnet run --project src/XRay.Cli -- myfile.xlsx
 ```
 
 **Example output:**

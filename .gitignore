@@ -85,7 +85,9 @@ desktop.ini
 
 # XRay specific
 packages/
+nupkg/
 cache.db
 *.log
 output/
 processed/
+PLAN.md

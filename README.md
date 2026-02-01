@@ -13,18 +13,18 @@ XRay is a command-line tool that reads virtually any file format and outputs a n
 ## 🚀 Quick Start
 
 ```bash
-# Install as a global tool
-dotnet tool install --global XRay.Cli
+# Clone and build
+git clone https://github.com/chrissc6/XRay.git
+cd XRay
+dotnet build
 
-# Inspect any file
+# Run directly
+dotnet run --project src/XRay.Cli -- report.xlsx
+dotnet run --project src/XRay.Cli -- document.pdf -o json
+
+# Or install as global tool (see Installation below)
 xray report.xlsx
-xray document.pdf -o json
-xray data.csv --mode full
-
-# Compare two files
 xray diff old.xlsx new.xlsx
-
-# Validate with rules
 xray validate data.xlsx --ruleset excel
 ```
 
@@ -50,36 +50,33 @@ xray validate data.xlsx --ruleset excel
 
 ## 📥 Installation
 
-### Option 1: .NET Global Tool (Recommended)
+### Option 1: Build from Source (Recommended)
 
 ```bash
-dotnet tool install --global XRay.Cli
-```
-
-Then run from anywhere:
-
-```bash
-xray myfile.pdf
-```
-
-### Option 2: From Source
-
-```bash
-git clone https://github.com/your-org/xray.git
-cd xray
+git clone https://github.com/chrissc6/XRay.git
+cd XRay
 dotnet build
 dotnet run --project src/XRay.Cli -- myfile.pdf
 ```
 
-### Option 3: Local Package
+### Option 2: Install as Global Tool (Local Package)
 
 ```bash
-# Build the package
-dotnet pack src/XRay.Cli -c Release -o ./packages
+# Clone and build
+git clone https://github.com/chrissc6/XRay.git
+cd XRay
 
-# Install locally
-dotnet tool install --global --add-source ./packages XRay.Cli
+# Build the NuGet package
+dotnet pack src/XRay.Cli -c Release -o ./nupkg
+
+# Install as global tool from local package
+dotnet tool install --global --add-source ./nupkg XRay.Cli
+
+# Now run from anywhere
+xray myfile.pdf
 ```
+
+To uninstall: `dotnet tool uninstall --global XRay.Cli`
 
 ---
 
@@ -346,8 +343,7 @@ XRay/
 │   ├── XRay.Core/                    # Core library (reusable)
 │   │   ├── Models/
 │   │   │   ├── EvidencePack.cs       # Main output model
-│   │   │   ├── ExtractionOptions.cs  # Configuration
-│   │   │   └── ValidationResult.cs   # Validation output
+│   │   │   └── ExtractionOptions.cs  # Configuration
 │   │   ├── Extractors/
 │   │   │   ├── IExtractor.cs         # Plugin interface
 │   │   │   ├── TextExtractor.cs
@@ -358,15 +354,18 @@ XRay/
 │   │   │   ├── ForensicExtractor.cs
 │   │   │   └── OcrExtractor.cs
 │   │   ├── Validation/
-│   │   │   └── RulesEngine.cs        # Validation engine
-│   │   ├── FileInspector.cs          # Main orchestrator
-│   │   ├── FileDiffer.cs             # Diff engine
-│   │   └── AgentExporter.cs          # RAG/QA exports
+│   │   │   └── FileValidator.cs      # Validation engine
+│   │   ├── Comparison/
+│   │   │   └── FileDiffer.cs         # Diff engine
+│   │   ├── Export/
+│   │   │   └── AgentExporter.cs      # RAG/QA exports
+│   │   └── FileInspector.cs          # Main orchestrator
 │   └── XRay.Cli/                     # CLI application
 │       └── Program.cs                # Command handling
 ├── tests/
-│   └── XRay.Tests/                   # Unit tests
-├── packages/                         # Built NuGet packages
+│   ├── XRay.Core.Tests/              # Core library tests
+│   └── XRay.Cli.Tests/               # CLI tests
+├── .github/workflows/                # CI/CD
 ├── PLAN.md                           # Development roadmap
 ├── QUICKSTART.md                     # Getting started guide
 └── README.md                         # This file
@@ -522,13 +521,13 @@ dotnet test
 ### Package
 
 ```bash
-dotnet pack src/XRay.Cli -c Release -o ./packages
+dotnet pack src/XRay.Cli -c Release -o ./nupkg
 ```
 
 ### Install Local Build
 
 ```bash
-dotnet tool install --global --add-source ./packages XRay.Cli
+dotnet tool install --global --add-source ./nupkg XRay.Cli
 ```
 
 ---
