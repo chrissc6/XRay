@@ -181,25 +181,15 @@ xray validate data.xlsx --ruleset ./my-rules.json
 
 ## 📄 Supported File Types
 
-| Type         | Extensions                                                   | Extractor         | Notes                              |
-| ------------ | ------------------------------------------------------------ | ----------------- | ---------------------------------- |
-| **Text**     | .txt, .json, .xml, .csv, .md, .log, .html, .yaml, .ini, .cfg | TextExtractor     | Auto-detects encoding              |
-| **Excel**    | .xlsx, .xls, .xlsm, .xlsb                                    | ExcelExtractor    | Full sheet/cell extraction         |
-| **PDF**      | .pdf                                                         | PdfExtractor      | Text, metadata, page count         |
-| **Images**   | .jpg, .png, .gif, .bmp, .tiff, .webp                         | ImageExtractor    | EXIF, dimensions, GPS              |
-| **Archives** | .zip, .rar, .7z, .tar, .gz, .bz2                             | ArchiveExtractor  | Recursive with zip-bomb protection |
-| **Unknown**  | Any                                                          | ForensicExtractor | Hex dump, strings, file signature  |
+XRay supports **70+ file formats** across **25 specialized extractors** including:
 
-### OCR Support
+- **Documents:** Word, PowerPoint, PDF, RTF, Markdown, HTML
+- **Data:** Excel, CSV, JSON, XML, YAML, SQLite
+- **Media:** Images (with EXIF), Audio (ID3 tags), Video
+- **Code:** 30+ programming languages
+- **And more:** Email, Calendar, eBooks, Archives, Config files, Logs
 
-Enable OCR for image text extraction:
-
-```bash
-xray image.png --ocr
-xray scanned-doc.pdf --ocr -o json
-```
-
-> **Note:** Requires Tesseract installed and `tessdata` folder accessible.
+📖 **See [SUPPORTED_FORMATS.md](SUPPORTED_FORMATS.md) for the complete list with details on what data is extracted from each format.**
 
 ---
 
@@ -349,15 +339,33 @@ XRay/
 │   │   ├── Models/
 │   │   │   ├── EvidencePack.cs       # Main output model
 │   │   │   └── ExtractionOptions.cs  # Configuration
-│   │   ├── Extractors/
+│   │   ├── Extractors/               # 25 specialized extractors
 │   │   │   ├── IExtractor.cs         # Plugin interface
-│   │   │   ├── TextExtractor.cs
-│   │   │   ├── ExcelExtractor.cs
-│   │   │   ├── PdfExtractor.cs
-│   │   │   ├── ImageExtractor.cs
-│   │   │   ├── ArchiveExtractor.cs
-│   │   │   ├── ForensicExtractor.cs
-│   │   │   └── OcrExtractor.cs
+│   │   │   ├── TextExtractor.cs      # Plain text, encoding detection
+│   │   │   ├── WordExtractor.cs      # .docx documents
+│   │   │   ├── PowerPointExtractor.cs # .pptx presentations
+│   │   │   ├── ExcelExtractor.cs     # .xlsx/.xls spreadsheets
+│   │   │   ├── PdfExtractor.cs       # PDF documents
+│   │   │   ├── RtfExtractor.cs       # Rich text format
+│   │   │   ├── MarkdownExtractor.cs  # .md files with frontmatter
+│   │   │   ├── HtmlExtractor.cs      # HTML/XHTML pages
+│   │   │   ├── XmlExtractor.cs       # XML documents
+│   │   │   ├── JsonExtractor.cs      # JSON/JSON5
+│   │   │   ├── YamlExtractor.cs      # YAML/YML
+│   │   │   ├── CsvExtractor.cs       # CSV/TSV data
+│   │   │   ├── ConfigExtractor.cs    # INI/ENV/TOML configs
+│   │   │   ├── LogExtractor.cs       # Log file analysis
+│   │   │   ├── SourceCodeExtractor.cs # 30+ programming languages
+│   │   │   ├── ImageExtractor.cs     # Images with EXIF
+│   │   │   ├── AudioExtractor.cs     # Audio metadata/ID3
+│   │   │   ├── VideoExtractor.cs     # Video metadata
+│   │   │   ├── EBookExtractor.cs     # EPUB/FB2/MOBI/CBZ
+│   │   │   ├── EmailExtractor.cs     # .eml/.msg emails
+│   │   │   ├── CalendarExtractor.cs  # .ics/.vcs calendars
+│   │   │   ├── DatabaseExtractor.cs  # SQLite databases
+│   │   │   ├── ArchiveExtractor.cs   # ZIP/RAR/7z/TAR
+│   │   │   ├── OcrExtractor.cs       # Tesseract OCR
+│   │   │   └── ForensicExtractor.cs  # Fallback hex/strings
 │   │   ├── Validation/
 │   │   │   └── FileValidator.cs      # Validation engine
 │   │   ├── Comparison/
@@ -366,7 +374,16 @@ XRay/
 │   │   │   └── AgentExporter.cs      # RAG/QA exports
 │   │   └── FileInspector.cs          # Main orchestrator
 │   └── XRay.Cli/                     # CLI application
-│       └── Program.cs                # Command handling
+│       ├── Program.cs                # Entry point & routing
+│       └── Commands/                 # Command handlers
+│           ├── ICommand.cs           # Command interface
+│           ├── InspectCommand.cs     # File/folder inspection
+│           ├── ScanCommand.cs        # Batch scanning
+│           ├── DiffCommand.cs        # File comparison
+│           ├── ValidateCommand.cs    # Rule validation
+│           ├── WatchCommand.cs       # Directory monitoring
+│           ├── ParsedArgs.cs         # Argument parser
+│           └── OutputFormatter.cs    # Format output
 ├── tests/
 │   ├── XRay.Core.Tests/              # Core library tests
 │   └── XRay.Cli.Tests/               # CLI tests
@@ -379,7 +396,14 @@ XRay/
 ```
 File → Magic Detection → Select Extractor → Extract → EvidencePack → Output
                               ↓
-         [Text|Excel|PDF|Image|Archive|Forensic|OCR]
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  Documents: Word | PowerPoint | PDF | RTF | Markdown | HTML     │
+    │  Data: Excel | CSV | JSON | XML | YAML | Database               │
+    │  Media: Image | Audio | Video | EBook                           │
+    │  Code: SourceCode (30+ languages) | Config | Log                │
+    │  Communication: Email | Calendar                                │
+    │  Other: Archive | OCR | Forensic (fallback)                     │
+    └─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
