@@ -22,7 +22,7 @@
     
     <!-- Package Metadata -->
     <PackageId>XRay.Cli</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>XRay Contributors</Authors>
     <Description>Universal File Reader CLI - Extract, inspect, and normalize data from any file type into agent-friendly Evidence Packs.</Description>
     <PackageTags>cli;file-reader;extraction;metadata;json;excel;pdf;forensics</PackageTags>

@@ -20,7 +20,7 @@ public class EvidencePack
     /// </summary>
     [JsonPropertyName("toolVersion")]
     [JsonPropertyOrder(-1)]
-    public string ToolVersion { get; set; } = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "1.0.0";
+    public string ToolVersion { get; set; } = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "1.0.1";
 
     [JsonPropertyName("file")]
     public FileDetails File { get; set; } = new();

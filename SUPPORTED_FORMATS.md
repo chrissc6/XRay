@@ -755,4 +755,4 @@ xray application.log -o json
 ---
 
 *Last updated: February 2026*
-*XRay Version: 1.0.0*
+*XRay Version: 1.0.1*

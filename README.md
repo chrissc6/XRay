@@ -201,7 +201,7 @@ Every file produces an `EvidencePack` with this structure:
 ```json
 {
   "schemaVersion": "1.0",
-  "toolVersion": "1.0.0",
+  "toolVersion": "1.0.1",
   "file": {
     "path": "/path/to/file.xlsx",
     "fileName": "file.xlsx",
