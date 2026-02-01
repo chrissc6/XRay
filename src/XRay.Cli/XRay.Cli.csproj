@@ -27,7 +27,7 @@
     <PackageTags>cli;file-reader;extraction;metadata;json;excel;pdf;forensics</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/your-org/xray</RepositoryUrl>
+    <RepositoryUrl>https://github.com/chrissc6/XRay</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
