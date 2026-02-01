@@ -21,7 +21,10 @@ public class FileInspector
         _extractors = new List<IExtractor>
         {
             new TextExtractor(),
+            new WordExtractor(),
             new ExcelExtractor(),
+            new EmailExtractor(),
+            new DatabaseExtractor(),
             new ArchiveExtractor(),
             new PdfExtractor(),
             new ImageExtractor(),

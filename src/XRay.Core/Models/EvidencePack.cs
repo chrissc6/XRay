@@ -108,6 +108,9 @@ public class ChunkLocation
 
     [JsonPropertyName("lineNumber")]
     public int? LineNumber { get; set; }
+
+    [JsonPropertyName("section")]
+    public string? Section { get; set; }
 }
 
 public class TableData
