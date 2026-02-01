@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/XRay.Cli/XRay.Cli.csproj" />
+    <Project Path="src/XRay.Core/XRay.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/XRay.Cli.Tests/XRay.Cli.Tests.csproj" />
+    <Project Path="tests/XRay.Core.Tests/XRay.Core.Tests.csproj" />
+  </Folder>
+</Solution>

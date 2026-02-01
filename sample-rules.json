@@ -1,0 +1,40 @@
+{
+  "name": "Sample Validation Rules",
+  "version": "1.0",
+  "rules": [
+    {
+      "name": "File Size Check",
+      "type": "file_size",
+      "severity": "error",
+      "params": {
+        "min_bytes": 100,
+        "max_bytes": 50000
+      }
+    },
+    {
+      "name": "Is Markdown",
+      "type": "file_type",
+      "severity": "error",
+      "params": {
+        "expected_type": "text/markdown"
+      }
+    },
+    {
+      "name": "Has Quick Start Section",
+      "type": "text_contains",
+      "severity": "warning",
+      "params": {
+        "pattern": "Quick Start"
+      }
+    },
+    {
+      "name": "Has Multiple Headers",
+      "type": "text_pattern",
+      "severity": "info",
+      "params": {
+        "pattern": "^## ",
+        "min_matches": 3
+      }
+    }
+  ]
+}

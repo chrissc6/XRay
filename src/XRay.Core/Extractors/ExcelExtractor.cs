@@ -1,0 +1,112 @@
+using System.Data;
+using System.Text;
+using ExcelDataReader;
+using XRay.Core.Models;
+
+namespace XRay.Core.Extractors;
+
+/// <summary>
+/// Extracts content from Excel files (.xlsx, .xls)
+/// </summary>
+public class ExcelExtractor : IExtractor
+{
+    public string Name => "ExcelExtractor";
+    public int Priority => 20;
+
+    private static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".xlsx", ".xls", ".xlsm", ".xlsb"
+    };
+
+    private static readonly HashSet<string> SupportedMimeTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/vnd.ms-excel.sheet.macroEnabled.12",
+        "application/vnd.ms-excel.sheet.binary.macroEnabled.12"
+    };
+
+    static ExcelExtractor()
+    {
+        // Required for ExcelDataReader to work with .NET Core
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+    }
+
+    public bool CanHandle(string filePath, string detectedMimeType)
+    {
+        var ext = Path.GetExtension(filePath);
+        return SupportedExtensions.Contains(ext) || SupportedMimeTypes.Contains(detectedMimeType);
+    }
+
+    public async Task ExtractAsync(string filePath, EvidencePack pack, ExtractionOptions options, CancellationToken cancellationToken = default)
+    {
+        await Task.Run(() =>
+        {
+            try
+            {
+                using var stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var reader = ExcelReaderFactory.CreateReader(stream);
+
+                var sheetIndex = 0;
+                do
+                {
+                    var sheetName = reader.Name ?? $"Sheet{sheetIndex + 1}";
+                    var table = new TableData
+                    {
+                        Name = sheetName
+                    };
+
+                    var rowIndex = 0;
+                    var headers = new List<string>();
+
+                    while (reader.Read())
+                    {
+                        if (cancellationToken.IsCancellationRequested)
+                            break;
+
+                        var row = new List<object?>();
+                        for (int col = 0; col < reader.FieldCount; col++)
+                        {
+                            var value = reader.GetValue(col);
+                            row.Add(value);
+                        }
+
+                        if (rowIndex == 0)
+                        {
+                            // First row as headers
+                            headers = row.Select(v => v?.ToString() ?? $"Column{headers.Count + 1}").ToList();
+                            table.Headers = headers;
+                        }
+                        else if (rowIndex <= options.MaxTableRows)
+                        {
+                            table.Rows.Add(row);
+                        }
+
+                        rowIndex++;
+                    }
+
+                    table.RowCount = rowIndex - 1; // Exclude header row
+                    table.ColumnCount = headers.Count;
+
+                    if (rowIndex > options.MaxTableRows + 1)
+                    {
+                        pack.Telemetry.Truncated = true;
+                        pack.Warnings.Add($"Sheet '{sheetName}' truncated at {options.MaxTableRows} rows (total: {table.RowCount}).");
+                    }
+
+                    pack.Content.Tables.Add(table);
+                    sheetIndex++;
+
+                } while (reader.NextResult());
+
+                // Add metadata
+                pack.Metadata["sheetCount"] = sheetIndex;
+                pack.Metadata["sheetNames"] = pack.Content.Tables.Select(t => t.Name).ToList();
+            }
+            catch (Exception ex)
+            {
+                pack.Errors.Add($"ExcelExtractor failed: {ex.Message}");
+            }
+        }, cancellationToken);
+    }
+}
