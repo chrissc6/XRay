@@ -32,7 +32,7 @@ public class ScanCommand : ICommand
             Console.Error.WriteLine($"Scanning: {folderPath}");
         }
 
-        var extractionMode = args.Mode.ToLowerInvariant() switch
+        var extractionMode = (args.Mode ?? "summary").ToLowerInvariant() switch
         {
             "full" => ExtractionMode.Full,
             "metadata" => ExtractionMode.Metadata,
@@ -45,13 +45,13 @@ public class ScanCommand : ICommand
         var options = new ExtractionOptions
         {
             Mode = extractionMode,
-            MaxBytes = args.MaxBytes,
-            TimeoutMs = args.TimeoutMs,
-            MaxTableRows = args.MaxTableRows
+            MaxBytes = args.MaxBytes ?? 100 * 1024 * 1024,
+            TimeoutMs = args.TimeoutMs ?? 30000,
+            MaxTableRows = args.MaxTableRows ?? 1000
         };
 
         // Build search pattern
-        var searchOption = args.Recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+        var searchOption = (args.Recursive ?? true) ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
         var pattern = string.IsNullOrEmpty(args.Include) ? "*" : args.Include;
 
         // Get files
@@ -72,7 +72,7 @@ public class ScanCommand : ICommand
             Console.Error.WriteLine($"Found {files.Length} file(s) to process");
         }
 
-        var inspector = new FileInspector(enableOcr: args.EnableOcr);
+        var inspector = new FileInspector(enableOcr: args.EnableOcr ?? false);
         var results = new List<EvidencePack>();
         var errorCount = 0;
 
@@ -103,13 +103,15 @@ public class ScanCommand : ICommand
         }
 
         // Output results
-        var outputText = args.Output.ToLowerInvariant() switch
+        var outputFormat = (args.Output ?? "text").ToLowerInvariant();
+        var prettyPrint = args.Pretty ?? false;
+        var outputText = outputFormat switch
         {
-            "json" => OutputFormatter.FormatScanJson(results, folderPath, args.Pretty ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
+            "json" => OutputFormatter.FormatScanJson(results, folderPath, prettyPrint ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
             "md" => OutputFormatter.FormatScanMarkdown(results, folderPath),
             "qa" => AgentExporter.ToQaContext(results),
             "jsonl" => AgentExporter.ToJsonLines(results),
-            "rag" => JsonSerializer.Serialize(results.Select(AgentExporter.ToAgentDocument), args.Pretty ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
+            "rag" => JsonSerializer.Serialize(results.Select(AgentExporter.ToAgentDocument), prettyPrint ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
             _ => OutputFormatter.FormatScanText(results, folderPath)
         };
 

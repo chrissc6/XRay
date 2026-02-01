@@ -1,3 +1,5 @@
+using XRay.Core.Configuration;
+
 namespace XRay.Cli.Commands;
 
 /// <summary>
@@ -8,20 +10,21 @@ public class ParsedArgs
     public string? FilePath { get; set; }
     public string? File2Path { get; set; }  // For diff command
     public string? Command { get; set; }     // diff, validate, scan, watch
-    public string Output { get; set; } = "text";
-    public string Mode { get; set; } = "summary";
-    public bool Pretty { get; set; }
+    public string? Output { get; set; }
+    public string? Mode { get; set; }
+    public bool? Pretty { get; set; }
     public bool Quiet { get; set; }
     public string? OutFile { get; set; }
-    public long MaxBytes { get; set; } = 100 * 1024 * 1024;
-    public int TimeoutMs { get; set; } = 30000;
-    public int MaxTableRows { get; set; } = 1000;
+    public long? MaxBytes { get; set; }
+    public int? TimeoutMs { get; set; }
+    public int? MaxTableRows { get; set; }
     public bool ShowHelp { get; set; }
     public bool ShowVersion { get; set; }
+    public string? ConfigFile { get; set; }  // Custom config file path
     
     // Scan mode properties
     public bool Scan { get; set; }
-    public bool Recursive { get; set; } = true;
+    public bool? Recursive { get; set; }
     public string? Include { get; set; }
     public string? Exclude { get; set; }
     
@@ -30,7 +33,49 @@ public class ParsedArgs
     public string? RuleSetName { get; set; }
     
     // OCR / Agent options
-    public bool EnableOcr { get; set; }
+    public bool? EnableOcr { get; set; }
+
+    /// <summary>
+    /// The loaded configuration (merged from file + CLI args)
+    /// </summary>
+    public XRayConfig Config { get; private set; } = XRayConfig.CreateDefault();
+
+    /// <summary>
+    /// Apply configuration file settings, then override with CLI arguments
+    /// </summary>
+    public void ApplyConfig()
+    {
+        // Load config from file (if specified) or auto-discover
+        Config = string.IsNullOrEmpty(ConfigFile) 
+            ? XRayConfig.Load() 
+            : XRayConfig.LoadFromFile(ConfigFile);
+
+        // CLI arguments override config file settings
+        Output ??= Config.OutputFormat ?? "text";
+        Pretty ??= Config.PrettyPrint ?? false;
+        EnableOcr ??= Config.EnableOcr ?? false;
+        Recursive ??= true;
+        
+        // Apply mode from config if not specified on CLI
+        if (Mode == null && Config.Mode.HasValue)
+        {
+            Mode = Config.Mode.Value.ToString().ToLowerInvariant();
+        }
+        Mode ??= "summary";
+
+        // Apply limits from config if not specified on CLI
+        if (Config.Limits != null)
+        {
+            MaxBytes ??= Config.Limits.MaxBytes;
+            TimeoutMs ??= Config.Limits.TimeoutMs;
+            MaxTableRows ??= Config.Limits.MaxTableRows;
+        }
+
+        // Apply final defaults
+        MaxBytes ??= 100 * 1024 * 1024;
+        TimeoutMs ??= 30000;
+        MaxTableRows ??= 1000;
+    }
 
     /// <summary>
     /// Parse command-line arguments into ParsedArgs
@@ -116,6 +161,10 @@ public class ParsedArgs
                 case "--ocr":
                     parsed.EnableOcr = true;
                     break;
+                // Config file option
+                case "-c" or "--config":
+                    if (i + 1 < args.Length) parsed.ConfigFile = args[++i];
+                    break;
                 default:
                     // Collect positional arguments (for commands like diff that need 2 files)
                     if (!arg.StartsWith("-"))
@@ -131,6 +180,9 @@ public class ParsedArgs
             parsed.FilePath = positionalArgs[0];
         if (positionalArgs.Count >= 2)
             parsed.File2Path = positionalArgs[1];
+
+        // Apply config file settings and merge with CLI args
+        parsed.ApplyConfig();
 
         return parsed;
     }

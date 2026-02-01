@@ -31,7 +31,7 @@ public class InspectCommand : ICommand
             Console.Error.WriteLine($"Inspecting: {filePath}");
         }
 
-        var extractionMode = args.Mode.ToLowerInvariant() switch
+        var extractionMode = (args.Mode ?? "summary").ToLowerInvariant() switch
         {
             "full" => ExtractionMode.Full,
             "metadata" => ExtractionMode.Metadata,
@@ -44,21 +44,23 @@ public class InspectCommand : ICommand
         var options = new ExtractionOptions
         {
             Mode = extractionMode,
-            MaxBytes = args.MaxBytes,
-            TimeoutMs = args.TimeoutMs,
-            MaxTableRows = args.MaxTableRows
+            MaxBytes = args.MaxBytes ?? 100 * 1024 * 1024,
+            TimeoutMs = args.TimeoutMs ?? 30000,
+            MaxTableRows = args.MaxTableRows ?? 1000
         };
 
-        var inspector = new FileInspector(enableOcr: args.EnableOcr);
+        var inspector = new FileInspector(enableOcr: args.EnableOcr ?? false);
         var pack = await inspector.InspectAsync(filePath, options);
 
         // Format output
-        var outputText = args.Output.ToLowerInvariant() switch
+        var outputFormat = (args.Output ?? "text").ToLowerInvariant();
+        var prettyPrint = args.Pretty ?? false;
+        var outputText = outputFormat switch
         {
-            "json" => OutputFormatter.FormatJson(pack, args.Pretty ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
+            "json" => OutputFormatter.FormatJson(pack, prettyPrint ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
             "md" => OutputFormatter.FormatMarkdown(pack),
             "qa" => AgentExporter.ToQaContext(pack),
-            "rag" => JsonSerializer.Serialize(AgentExporter.ToAgentDocument(pack), args.Pretty ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
+            "rag" => JsonSerializer.Serialize(AgentExporter.ToAgentDocument(pack), prettyPrint ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
             "jsonl" => AgentExporter.ToJsonLines(new[] { pack }),
             _ => OutputFormatter.FormatText(pack, args.Quiet)
         };

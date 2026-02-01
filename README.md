@@ -349,6 +349,64 @@ File → Magic Detection → Select Extractor → Extract → EvidencePack → O
 
 ## 🔧 Configuration
 
+XRay supports configuration files for persistent settings. CLI arguments always override config file values.
+
+### Config File Locations
+
+XRay searches for config files in this order:
+1. Current directory → parent directories (walks up)
+2. Home directory (`~/`)
+3. XDG config (`~/.config/xray/`)
+4. Windows AppData (`%APPDATA%\XRay\`)
+
+**Supported filenames:** `xray.config.json`, `.xrayrc`, `.xrayrc.json`
+
+### Sample Configuration
+
+```json
+{
+  "outputFormat": "text",
+  "mode": "summary",
+  "prettyPrint": false,
+  "enableOcr": false,
+  "tessdataPath": "/usr/share/tesseract-ocr/4.00/tessdata",
+  "cache": {
+    "enabled": true,
+    "directory": null,
+    "maxAgeDays": 7
+  },
+  "limits": {
+    "maxBytes": 104857600,
+    "timeoutMs": 30000,
+    "maxTableRows": 1000,
+    "maxTextChunks": 1000,
+    "maxEmbedded": 100,
+    "zipMaxFiles": 1000,
+    "zipMaxTotalBytes": 524288000,
+    "maxDepth": 5
+  },
+  "excludePatterns": [
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/bin/**",
+    "**/obj/**"
+  ],
+  "extractors": {
+    "excel": { "firstRowAsHeader": true },
+    "csv": { "delimiter": "," }
+  }
+}
+```
+
+### Using a Custom Config
+
+```bash
+# Use specific config file
+xray report.xlsx --config ./my-config.json
+
+# Or place xray.config.json in your project root
+```
+
 ### Environment Variables
 
 | Variable             | Description                          |

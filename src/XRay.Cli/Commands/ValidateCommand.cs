@@ -50,7 +50,7 @@ public class ValidateCommand : ICommand
         }
 
         var validator = new FileValidator();
-        var extractionMode = args.Mode.ToLowerInvariant() switch
+        var extractionMode = (args.Mode ?? "full").ToLowerInvariant() switch
         {
             "full" => ExtractionMode.Full,
             "metadata" => ExtractionMode.Metadata,
@@ -62,9 +62,11 @@ public class ValidateCommand : ICommand
         var report = await validator.ValidateFileAsync(filePath, ruleSet, options);
 
         // Format output
-        var outputText = args.Output.ToLowerInvariant() switch
+        var outputFormat = (args.Output ?? "text").ToLowerInvariant();
+        var prettyPrint = args.Pretty ?? false;
+        var outputText = outputFormat switch
         {
-            "json" => JsonSerializer.Serialize(report, args.Pretty ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
+            "json" => JsonSerializer.Serialize(report, prettyPrint ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
             "md" => OutputFormatter.FormatValidationMarkdown(report),
             _ => OutputFormatter.FormatValidationText(report)
         };

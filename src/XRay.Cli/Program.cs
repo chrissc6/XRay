@@ -91,8 +91,14 @@ static void ShowHelp()
     Console.WriteLine("  --max-bytes <n>     Maximum bytes to read (default: 104857600)");
     Console.WriteLine("  --timeout-ms <n>    Timeout per extractor (default: 30000)");
     Console.WriteLine("  --max-table-rows <n> Maximum rows per table (default: 1000)");
+    Console.WriteLine("  -c, --config <path> Path to configuration file");
     Console.WriteLine("  -h, --help          Show help");
     Console.WriteLine("  -v, --version       Show version");
+    Console.WriteLine();
+    Console.WriteLine("Configuration:");
+    Console.WriteLine("  XRay auto-loads config from xray.config.json, .xrayrc, or .xrayrc.json");
+    Console.WriteLine("  Searches: current dir → parent dirs → home dir → ~/.config/xray/");
+    Console.WriteLine("  CLI arguments override config file settings.");
     Console.WriteLine();
     Console.WriteLine("Output Formats:");
     Console.WriteLine("  text                Human-readable table (default)");

@@ -45,16 +45,16 @@ public class WatchCommand : ICommand
         var inspector = new FileInspector();
         var options = new ExtractionOptions
         {
-            Mode = args.Mode.ToLowerInvariant() switch
+            Mode = (args.Mode ?? "summary").ToLowerInvariant() switch
             {
                 "full" => ExtractionMode.Full,
                 "metadata" => ExtractionMode.Metadata,
                 "text" => ExtractionMode.Text,
                 _ => ExtractionMode.Summary
             },
-            MaxBytes = args.MaxBytes,
-            TimeoutMs = args.TimeoutMs,
-            MaxTableRows = args.MaxTableRows
+            MaxBytes = args.MaxBytes ?? 100 * 1024 * 1024,
+            TimeoutMs = args.TimeoutMs ?? 30000,
+            MaxTableRows = args.MaxTableRows ?? 1000
         };
 
         var processedFiles = new HashSet<string>();
@@ -68,7 +68,7 @@ public class WatchCommand : ICommand
         using var watcher = new FileSystemWatcher(folderPath)
         {
             NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.CreationTime,
-            IncludeSubdirectories = args.Recursive,
+            IncludeSubdirectories = args.Recursive ?? true,
             EnableRaisingEvents = true
         };
 
@@ -113,9 +113,11 @@ public class WatchCommand : ICommand
                 else
                 {
                     // Print to console
-                    var output = args.Output.ToLowerInvariant() switch
+                    var outputFormat = (args.Output ?? "text").ToLowerInvariant();
+                    var prettyPrint = args.Pretty ?? false;
+                    var output = outputFormat switch
                     {
-                        "json" => JsonSerializer.Serialize(pack, args.Pretty ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
+                        "json" => JsonSerializer.Serialize(pack, prettyPrint ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
                         "md" => OutputFormatter.FormatMarkdown(pack),
                         _ => $"  → {pack.File.DetectedType} | {pack.File.SizeBytes:N0} bytes | {pack.Status}"
                     };

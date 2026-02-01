@@ -40,7 +40,7 @@ public class DiffCommand : ICommand
         }
 
         var differ = new FileDiffer();
-        var extractionMode = args.Mode.ToLowerInvariant() switch
+        var extractionMode = (args.Mode ?? "full").ToLowerInvariant() switch
         {
             "full" => ExtractionMode.Full,
             "metadata" => ExtractionMode.Metadata,
@@ -52,9 +52,11 @@ public class DiffCommand : ICommand
         var report = await differ.DiffFilesAsync(file1, file2, options);
 
         // Format output
-        var outputText = args.Output.ToLowerInvariant() switch
+        var outputFormat = (args.Output ?? "text").ToLowerInvariant();
+        var prettyPrint = args.Pretty ?? false;
+        var outputText = outputFormat switch
         {
-            "json" => JsonSerializer.Serialize(report, args.Pretty ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
+            "json" => JsonSerializer.Serialize(report, prettyPrint ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
             "md" => OutputFormatter.FormatDiffMarkdown(report),
             _ => OutputFormatter.FormatDiffText(report)
         };
