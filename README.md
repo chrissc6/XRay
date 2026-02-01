@@ -200,49 +200,59 @@ Every file produces an `EvidencePack` with this structure:
 
 ```json
 {
+  "schemaVersion": "1.0",
+  "toolVersion": "1.0.0",
   "file": {
     "path": "/path/to/file.xlsx",
-    "name": "file.xlsx",
+    "fileName": "file.xlsx",
     "extension": ".xlsx",
-    "size": 12345,
+    "sizeBytes": 12345,
+    "sha256": "abc123def456...",
+    "detectedType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "detectedTypeConfidence": 1.0,
     "created": "2024-01-15T10:30:00Z",
-    "modified": "2024-01-15T10:30:00Z",
-    "hash": "sha256:abc123..."
-  },
-  "type": {
-    "detected": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    "category": "spreadsheet",
-    "confidence": 1.0
+    "modified": "2024-01-15T10:30:00Z"
   },
   "metadata": {
     "author": "John Doe",
     "title": "Q4 Report",
-    "created": "2024-01-10T08:00:00Z"
+    "sheetCount": 2,
+    "sheetNames": ["Sheet1", "Summary"]
   },
-  "text": [
-    { "content": "Sheet1 content...", "location": { "sheet": "Sheet1" } }
-  ],
-  "tables": [
-    {
-      "name": "Sheet1",
-      "headers": ["Date", "Amount", "Category"],
-      "rows": [
-        ["2024-01-01", "100.00", "Sales"],
-        ["2024-01-02", "250.00", "Services"]
-      ],
-      "rowCount": 2
-    }
-  ],
-  "forensic": {
-    "magicBytes": "504B0304",
-    "signature": "PK (ZIP archive)",
-    "entropy": 7.2
+  "content": {
+    "textChunks": [
+      { "text": "Sheet1 content...", "location": { "sheet": "Sheet1" } }
+    ],
+    "tables": [
+      {
+        "name": "Sheet1",
+        "headers": ["Date", "Amount", "Category"],
+        "rows": [
+          ["2024-01-01", 100.00, "Sales"],
+          ["2024-01-02", 250.00, "Services"]
+        ],
+        "rowCount": 2,
+        "columnCount": 3
+      }
+    ],
+    "images": [],
+    "attachments": []
   },
-  "extraction": {
-    "extractor": "ExcelExtractor",
-    "duration": "00:00:00.125",
-    "warnings": []
-  }
+  "analysis": {
+    "stringsPreview": [],
+    "fileSignature": "PK (ZIP/Office Open XML)",
+    "hexPreview": "504B0304..."
+  },
+  "telemetry": {
+    "extractorsUsed": ["ExcelExtractor"],
+    "timingMs": 125,
+    "truncated": false,
+    "safetyTriggered": []
+  },
+  "errors": [],
+  "warnings": [],
+  "status": "success",
+  "children": []
 }
 ```
 
