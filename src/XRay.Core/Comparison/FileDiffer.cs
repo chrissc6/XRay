@@ -290,7 +290,7 @@ public class FileDiffer
         // Type change
         if (report.StructureDiff.TypeChanged)
         {
-            parts.Add($"Type changed: {report.StructureDiff.OldType} → {report.StructureDiff.NewType}");
+            parts.Add($"Type changed: {report.StructureDiff.OldType} -> {report.StructureDiff.NewType}");
         }
 
         // Metadata changes

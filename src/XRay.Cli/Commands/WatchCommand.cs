@@ -109,7 +109,7 @@ public class WatchCommand : ICommand
                     var outputPath = Path.Combine(outputDir, outputFileName);
                     var json = JsonSerializer.Serialize(pack, new JsonSerializerOptions(jsonOptions) { WriteIndented = true });
                     await File.WriteAllTextAsync(outputPath, json);
-                    Console.Error.WriteLine($"  → Saved: {outputFileName} ({pack.Status})");
+                    Console.Error.WriteLine($"  {ConsoleSymbols.Arrow} Saved: {outputFileName} ({pack.Status})");
                 }
                 else
                 {
@@ -120,14 +120,14 @@ public class WatchCommand : ICommand
                     {
                         "json" => JsonSerializer.Serialize(pack, prettyPrint ? new JsonSerializerOptions(jsonOptions) { WriteIndented = true } : jsonOptions),
                         "md" => OutputFormatter.FormatMarkdown(pack),
-                        _ => $"  → {pack.File.DetectedType} | {pack.File.SizeBytes:N0} bytes | {pack.Status}"
+                        _ => $"  {ConsoleSymbols.Arrow} {pack.File.DetectedType} | {pack.File.SizeBytes:N0} bytes | {pack.Status}"
                     };
                     Console.WriteLine(output);
                 }
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"  ✗ Error: {ex.Message}");
+                Console.Error.WriteLine($"  {ConsoleSymbols.Cross} Error: {ex.Message}");
             }
         }
 

@@ -1,6 +1,11 @@
-﻿using System.Text.Json;
+﻿using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using XRay.Cli.Commands;
+
+// Enable UTF-8 output on Windows console
+Console.OutputEncoding = Encoding.UTF8;
+Console.InputEncoding = Encoding.UTF8;
 
 // JSON serialization options
 var jsonOptions = new JsonSerializerOptions
@@ -97,7 +102,7 @@ static void ShowHelp()
     Console.WriteLine();
     Console.WriteLine("Configuration:");
     Console.WriteLine("  XRay auto-loads config from xray.config.json, .xrayrc, or .xrayrc.json");
-    Console.WriteLine("  Searches: current dir → parent dirs → home dir → ~/.config/xray/");
+    Console.WriteLine("  Searches: current dir -> parent dirs -> home dir -> ~/.config/xray/");
     Console.WriteLine("  CLI arguments override config file settings.");
     Console.WriteLine();
     Console.WriteLine("Output Formats:");

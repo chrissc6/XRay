@@ -280,9 +280,9 @@ public static class OutputFormatter
         {
             var statusIcon = pack.Status switch
             {
-                "success" => "[green]✓[/]",
-                "partial" => "[yellow]⚠[/]",
-                "error" => "[red]✗[/]",
+                "success" => $"[green]{ConsoleSymbols.Checkmark}[/]",
+                "partial" => $"[yellow]{ConsoleSymbols.Warning}[/]",
+                "error" => $"[red]{ConsoleSymbols.Cross}[/]",
                 _ => "[grey]?[/]"
             };
             
@@ -377,7 +377,7 @@ public static class OutputFormatter
             foreach (var change in report.MetadataDiff.Removed)
                 sb.AppendLine($"- ➖ **{change.Key}**: {change.OldValue}");
             foreach (var change in report.MetadataDiff.Changed)
-                sb.AppendLine($"- 🔄 **{change.Key}**: {change.OldValue} → {change.NewValue}");
+                sb.AppendLine($"- {ConsoleSymbols.Refresh} **{change.Key}**: {change.OldValue} {ConsoleSymbols.Arrow} {change.NewValue}");
             sb.AppendLine();
         }
 
@@ -424,8 +424,8 @@ public static class OutputFormatter
         foreach (var result in report.Results)
         {
             var statusIcon = result.Passed 
-                ? "[green]✓ PASS[/]" 
-                : result.Severity == "error" ? "[red]✗ FAIL[/]" : "[yellow]⚠ WARN[/]";
+                ? $"[green]{ConsoleSymbols.Checkmark} PASS[/]" 
+                : result.Severity == "error" ? $"[red]{ConsoleSymbols.Cross} FAIL[/]" : $"[yellow]{ConsoleSymbols.Warning} WARN[/]";
             
             var severityColor = result.Severity switch
             {
