@@ -22,11 +22,16 @@ public class FileInspector
         {
             new TextExtractor(),
             new WordExtractor(),
+            new PowerPointExtractor(),
             new ExcelExtractor(),
+            new RtfExtractor(),
+            new MarkdownExtractor(),
             new EmailExtractor(),
             new DatabaseExtractor(),
             new ArchiveExtractor(),
             new PdfExtractor(),
+            new AudioExtractor(),
+            new VideoExtractor(),
             new ImageExtractor(),
             new ForensicExtractor() // Always last
         };
