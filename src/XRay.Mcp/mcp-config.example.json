@@ -2,7 +2,7 @@
   "mcpServers": {
     "xray": {
       "command": "dotnet",
-      "args": ["C:/Repos/GitHub/_ConsoleApps/XRay/src/XRay.Mcp/bin/Debug/net8.0/XRay.Mcp.dll"],
+      "args": ["/path/to/XRay/src/XRay.Mcp/bin/Debug/net8.0/XRay.Mcp.dll"],
       "description": "XRay Universal File Reader - Extract data from any file type"
     }
   }

@@ -10,7 +10,7 @@ If you installed XRay from a local build, run these commands from the XRay repos
 
 ```bash
 # Navigate to your XRay repo
-cd C:\Repos\GitHub\_ConsoleApps\XRay
+cd path/to/XRay
 
 # Pull latest changes (if using git)
 git pull
@@ -41,7 +41,7 @@ dotnet tool uninstall --global XRay.Cli
 ### 2. Build the New Version
 
 ```bash
-cd C:\Repos\GitHub\_ConsoleApps\XRay
+cd path/to/XRay
 dotnet build
 dotnet pack src/XRay.Cli -c Release -o ./nupkg
 ```
