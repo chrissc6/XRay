@@ -74,9 +74,29 @@ public class DatabaseExtractor : IExtractor
                     ExtractTableData(connection, tables, pack, options, cancellationToken);
                 }
             }
+            catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 26)
+            {
+                pack.Errors.Add("DatabaseExtractor: Database file is not a valid SQLite database");
+            }
+            catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 11)
+            {
+                pack.Errors.Add("DatabaseExtractor: Database file appears to be corrupt");
+            }
+            catch (Microsoft.Data.Sqlite.SqliteException ex)
+            {
+                pack.Errors.Add($"DatabaseExtractor: SQLite error - {ex.Message}");
+            }
+            catch (IOException ex)
+            {
+                pack.Errors.Add($"DatabaseExtractor: I/O error reading database - {ex.Message}");
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                pack.Errors.Add($"DatabaseExtractor: Access denied - {ex.Message}");
+            }
             catch (Exception ex)
             {
-                pack.Errors.Add($"DatabaseExtractor failed: {ex.Message}");
+                pack.Errors.Add($"DatabaseExtractor: Unexpected error - {ex.Message}");
             }
         }, cancellationToken);
     }

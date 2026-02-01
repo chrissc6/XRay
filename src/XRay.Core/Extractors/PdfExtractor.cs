@@ -114,9 +114,30 @@ public class PdfExtractor : IExtractor
                     pack.Warnings.Add("No text extracted from PDF. It may be scanned/image-based. Consider OCR.");
                 }
             }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase) ||
+                                                       ex.Message.Contains("encrypted", StringComparison.OrdinalIgnoreCase))
+            {
+                pack.Errors.Add("PdfExtractor: PDF is password protected or encrypted");
+            }
+            catch (InvalidDataException ex)
+            {
+                pack.Errors.Add($"PdfExtractor: PDF appears corrupt or invalid - {ex.Message}");
+            }
+            catch (IOException ex)
+            {
+                pack.Errors.Add($"PdfExtractor: I/O error reading PDF - {ex.Message}");
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                pack.Errors.Add($"PdfExtractor: Access denied - {ex.Message}");
+            }
+            catch (OutOfMemoryException)
+            {
+                pack.Errors.Add("PdfExtractor: PDF too large - out of memory");
+            }
             catch (Exception ex)
             {
-                pack.Errors.Add($"PdfExtractor failed: {ex.Message}");
+                pack.Errors.Add($"PdfExtractor: Unexpected error - {ex.Message}");
             }
         }, cancellationToken);
     }

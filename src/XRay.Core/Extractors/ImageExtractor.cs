@@ -114,9 +114,26 @@ public class ImageExtractor : IExtractor
                 pack.Metadata["directoryCount"] = directories.Count;
                 pack.Metadata["tagCount"] = directories.Sum(d => d.TagCount);
             }
+            catch (IOException ex)
+            {
+                pack.Errors.Add($"ImageExtractor: I/O error reading image - {ex.Message}");
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                pack.Errors.Add($"ImageExtractor: Access denied - {ex.Message}");
+            }
+            catch (OutOfMemoryException)
+            {
+                pack.Errors.Add("ImageExtractor: Image too large - out of memory");
+            }
+            catch (Exception ex) when (ex.Message.Contains("corrupt", StringComparison.OrdinalIgnoreCase) ||
+                                       ex.Message.Contains("invalid", StringComparison.OrdinalIgnoreCase))
+            {
+                pack.Errors.Add($"ImageExtractor: Image appears corrupt or invalid - {ex.Message}");
+            }
             catch (Exception ex)
             {
-                pack.Errors.Add($"ImageExtractor failed: {ex.Message}");
+                pack.Errors.Add($"ImageExtractor: Unexpected error - {ex.Message}");
             }
         }, cancellationToken);
     }

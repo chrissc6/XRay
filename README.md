@@ -354,6 +354,7 @@ XRay supports configuration files for persistent settings. CLI arguments always 
 ### Config File Locations
 
 XRay searches for config files in this order:
+
 1. Current directory → parent directories (walks up)
 2. Home directory (`~/`)
 3. XDG config (`~/.config/xray/`)
@@ -573,6 +574,7 @@ Built with:
 - [SharpCompress](https://github.com/adamhathcock/sharpcompress) - Archive handling
 - [DiffPlex](https://github.com/mmanela/diffplex) - Text diffing
 - [Tesseract](https://github.com/tesseract-ocr/tesseract) - OCR engine
+- [Mime-Detective](https://github.com/MediatedCommunications/Mime-Detective) - Magic-byte file detection
 
 ---
 

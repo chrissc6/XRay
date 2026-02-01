@@ -110,9 +110,30 @@ public class ExcelExtractor : IExtractor
             pack.Warnings.Add("ExcelExtractor was cancelled.");
             throw;
         }
+        catch (InvalidDataException ex)
+        {
+            pack.Errors.Add($"ExcelExtractor: File appears corrupt or invalid - {ex.Message}");
+        }
+        catch (IOException ex)
+        {
+            pack.Errors.Add($"ExcelExtractor: I/O error reading file - {ex.Message}");
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            pack.Errors.Add($"ExcelExtractor: Access denied - {ex.Message}");
+        }
+        catch (NotSupportedException ex)
+        {
+            pack.Errors.Add($"ExcelExtractor: Unsupported Excel format - {ex.Message}");
+        }
+        catch (Exception ex) when (ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase) ||
+                                   ex.Message.Contains("encrypted", StringComparison.OrdinalIgnoreCase))
+        {
+            pack.Errors.Add($"ExcelExtractor: File appears to be password protected");
+        }
         catch (Exception ex)
         {
-            pack.Errors.Add($"ExcelExtractor failed: {ex.Message}");
+            pack.Errors.Add($"ExcelExtractor: Unexpected error - {ex.Message}");
         }
 
         return Task.CompletedTask;

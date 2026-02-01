@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using XRay.Core;
 using XRay.Core.Models;
 using XRay.Core.Validation;
@@ -10,6 +11,15 @@ namespace XRay.Cli.Commands;
 /// </summary>
 public class ValidateCommand : ICommand
 {
+    private readonly IServiceProvider? _serviceProvider;
+
+    public ValidateCommand() { }
+
+    public ValidateCommand(IServiceProvider serviceProvider)
+    {
+        _serviceProvider = serviceProvider;
+    }
+
     public async Task<int> ExecuteAsync(ParsedArgs args, JsonSerializerOptions jsonOptions)
     {
         if (string.IsNullOrEmpty(args.FilePath))
@@ -46,7 +56,7 @@ public class ValidateCommand : ICommand
 
         args.WriteStatus($"Validating: {Path.GetFileName(filePath)} with ruleset '{ruleSet.Name}'");
 
-        var validator = new FileValidator();
+        var validator = _serviceProvider?.GetRequiredService<FileValidator>() ?? new FileValidator();
         var extractionMode = (args.Mode ?? "full").ToLowerInvariant() switch
         {
             "full" => ExtractionMode.Full,

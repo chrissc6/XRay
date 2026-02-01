@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using XRay.Core;
 using XRay.Core.Export;
 using XRay.Core.Models;
@@ -10,6 +11,15 @@ namespace XRay.Cli.Commands;
 /// </summary>
 public class InspectCommand : ICommand
 {
+    private readonly IServiceProvider? _serviceProvider;
+
+    public InspectCommand() { }
+
+    public InspectCommand(IServiceProvider serviceProvider)
+    {
+        _serviceProvider = serviceProvider;
+    }
+
     public async Task<int> ExecuteAsync(ParsedArgs args, JsonSerializerOptions jsonOptions)
     {
         if (string.IsNullOrEmpty(args.FilePath))
@@ -46,7 +56,8 @@ public class InspectCommand : ICommand
             MaxTableRows = args.MaxTableRows ?? 1000
         };
 
-        var inspector = new FileInspector(enableOcr: args.EnableOcr ?? false);
+        var inspector = _serviceProvider?.GetRequiredService<FileInspector>() 
+            ?? new FileInspector(enableOcr: args.EnableOcr ?? false);
         var pack = await inspector.InspectAsync(filePath, options);
 
         // Format output

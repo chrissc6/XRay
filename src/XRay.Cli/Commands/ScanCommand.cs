@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using XRay.Core;
 using XRay.Core.Export;
 using XRay.Core.Models;
@@ -10,6 +11,15 @@ namespace XRay.Cli.Commands;
 /// </summary>
 public class ScanCommand : ICommand
 {
+    private readonly IServiceProvider? _serviceProvider;
+
+    public ScanCommand() { }
+
+    public ScanCommand(IServiceProvider serviceProvider)
+    {
+        _serviceProvider = serviceProvider;
+    }
+
     public async Task<int> ExecuteAsync(ParsedArgs args, JsonSerializerOptions jsonOptions)
     {
         if (string.IsNullOrEmpty(args.FilePath))
@@ -66,7 +76,8 @@ public class ScanCommand : ICommand
 
         args.WriteStatus($"Found {files.Length} file(s) to process");
 
-        var inspector = new FileInspector(enableOcr: args.EnableOcr ?? false);
+        var inspector = _serviceProvider?.GetRequiredService<FileInspector>() 
+            ?? new FileInspector(enableOcr: args.EnableOcr ?? false);
         var results = new List<EvidencePack>();
         var errorCount = 0;
 

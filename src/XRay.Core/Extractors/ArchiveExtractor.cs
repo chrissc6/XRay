@@ -163,9 +163,34 @@ public class ArchiveExtractor : IExtractor
                 await ExtractChildrenAsync(archive, pack, options, depth, cancellationToken);
             }
         }
+        catch (InvalidDataException ex)
+        {
+            pack.Errors.Add($"ArchiveExtractor: Archive appears corrupt or invalid - {ex.Message}");
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase) ||
+                                                   ex.Message.Contains("encrypted", StringComparison.OrdinalIgnoreCase))
+        {
+            pack.Errors.Add("ArchiveExtractor: Archive is password protected or encrypted");
+        }
+        catch (IOException ex)
+        {
+            pack.Errors.Add($"ArchiveExtractor: I/O error reading archive - {ex.Message}");
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            pack.Errors.Add($"ArchiveExtractor: Access denied - {ex.Message}");
+        }
+        catch (NotSupportedException ex)
+        {
+            pack.Errors.Add($"ArchiveExtractor: Unsupported archive format - {ex.Message}");
+        }
+        catch (OutOfMemoryException)
+        {
+            pack.Errors.Add("ArchiveExtractor: Archive too large - out of memory");
+        }
         catch (Exception ex)
         {
-            pack.Errors.Add($"ArchiveExtractor failed: {ex.Message}");
+            pack.Errors.Add($"ArchiveExtractor: Unexpected error - {ex.Message}");
         }
     }
 

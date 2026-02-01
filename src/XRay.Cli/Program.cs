@@ -1,7 +1,10 @@
 ﻿using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.DependencyInjection;
 using XRay.Cli.Commands;
+using XRay.Core;
+using XRay.Core.Configuration;
 
 // Enable UTF-8 output on Windows console
 Console.OutputEncoding = Encoding.UTF8;
@@ -15,7 +18,7 @@ var jsonOptions = new JsonSerializerOptions
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
 };
 
-// Parse arguments
+// Parse arguments (this also loads configuration)
 var parsedArgs = ParsedArgs.Parse(args);
 
 if (parsedArgs.ShowHelp || args.Length == 0)
@@ -30,20 +33,26 @@ if (parsedArgs.ShowVersion)
     return 0;
 }
 
+// Configure DI container with loaded config
+var services = new ServiceCollection();
+services.AddXRay(parsedArgs.Config);
+services.AddSingleton(jsonOptions);
+var serviceProvider = services.BuildServiceProvider();
+
 // Route to appropriate command
 ICommand command = parsedArgs.Command switch
 {
-    "watch" => new WatchCommand(),
-    "diff" => new DiffCommand(),
-    "validate" => new ValidateCommand(),
-    _ => ResolveDefaultCommand(parsedArgs)
+    "watch" => new WatchCommand(serviceProvider),
+    "diff" => new DiffCommand(serviceProvider),
+    "validate" => new ValidateCommand(serviceProvider),
+    _ => ResolveDefaultCommand(parsedArgs, serviceProvider)
 };
 
 return await command.ExecuteAsync(parsedArgs, jsonOptions);
 
 // ===== HELPER FUNCTIONS =====
 
-static ICommand ResolveDefaultCommand(ParsedArgs args)
+static ICommand ResolveDefaultCommand(ParsedArgs args, IServiceProvider serviceProvider)
 {
     // If no path specified, show help
     if (string.IsNullOrEmpty(args.FilePath))
@@ -56,10 +65,10 @@ static ICommand ResolveDefaultCommand(ParsedArgs args)
     // Check if it's a directory (scan mode) or file (inspect mode)
     if (Directory.Exists(targetPath) || args.Scan)
     {
-        return new ScanCommand();
+        return new ScanCommand(serviceProvider);
     }
     
-    return new InspectCommand();
+    return new InspectCommand(serviceProvider);
 }
 
 static void ShowVersion()

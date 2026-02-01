@@ -182,7 +182,6 @@ public class RtfExtractor : IExtractor
         var i = 0;
         var braceDepth = 0;
         var skipGroup = false;
-        var skipToChar = false;
 
         // Groups to skip (contain binary/non-text data)
         var skipGroups = new HashSet<string> { "fonttbl", "colortbl", "stylesheet", "pict", "object", "themedata", "colorschememapping" };

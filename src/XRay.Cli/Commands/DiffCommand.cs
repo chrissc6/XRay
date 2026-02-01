@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using XRay.Core;
 using XRay.Core.Comparison;
 using XRay.Core.Models;
@@ -10,6 +11,15 @@ namespace XRay.Cli.Commands;
 /// </summary>
 public class DiffCommand : ICommand
 {
+    private readonly IServiceProvider? _serviceProvider;
+
+    public DiffCommand() { }
+
+    public DiffCommand(IServiceProvider serviceProvider)
+    {
+        _serviceProvider = serviceProvider;
+    }
+
     public async Task<int> ExecuteAsync(ParsedArgs args, JsonSerializerOptions jsonOptions)
     {
         if (string.IsNullOrEmpty(args.FilePath) || string.IsNullOrEmpty(args.File2Path))
@@ -36,7 +46,7 @@ public class DiffCommand : ICommand
 
         args.WriteStatus($"Comparing: {Path.GetFileName(file1)} vs {Path.GetFileName(file2)}");
 
-        var differ = new FileDiffer();
+        var differ = _serviceProvider?.GetRequiredService<FileDiffer>() ?? new FileDiffer();
         var extractionMode = (args.Mode ?? "full").ToLowerInvariant() switch
         {
             "full" => ExtractionMode.Full,

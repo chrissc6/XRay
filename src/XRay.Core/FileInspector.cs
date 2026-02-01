@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
+using XRay.Core.Detection;
 using XRay.Core.Extractors;
 using XRay.Core.Models;
 
@@ -11,11 +12,28 @@ namespace XRay.Core;
 public class FileInspector
 {
     private readonly List<IExtractor> _extractors;
-    private readonly bool _enableOcr;
+    private readonly IMimeDetector _mimeDetector;
 
-    public FileInspector(bool enableOcr = false)
+    /// <summary>
+    /// Creates a FileInspector with extractors and MIME detector from DI
+    /// </summary>
+    /// <param name="extractors">Extractors injected via DI</param>
+    /// <param name="mimeDetector">MIME type detector</param>
+    public FileInspector(IEnumerable<IExtractor> extractors, IMimeDetector mimeDetector)
     {
-        _enableOcr = enableOcr;
+        _extractors = extractors.OrderBy(e => e.Priority).ToList();
+        _mimeDetector = mimeDetector;
+        WireUpArchiveCallback();
+    }
+
+    /// <summary>
+    /// Creates a FileInspector with default extractors (backward compatibility)
+    /// </summary>
+    /// <param name="enableOcr">Whether to enable OCR extraction</param>
+    /// <param name="tessdataPath">Optional path to tessdata for OCR</param>
+    public FileInspector(bool enableOcr = false, string? tessdataPath = null)
+    {
+        _mimeDetector = new MimeDetector();
         
         // Register extractors in priority order
         _extractors = new List<IExtractor>
@@ -47,17 +65,24 @@ public class FileInspector
         };
 
         // Add OCR extractor if enabled
-        if (_enableOcr)
+        if (enableOcr)
         {
             // Insert after ImageExtractor
             var imageIndex = _extractors.FindIndex(e => e is ImageExtractor);
             if (imageIndex >= 0)
-                _extractors.Insert(imageIndex + 1, new OcrExtractor());
+                _extractors.Insert(imageIndex + 1, new OcrExtractor(tessdataPath));
             else
-                _extractors.Add(new OcrExtractor());
+                _extractors.Add(new OcrExtractor(tessdataPath));
         }
 
-        // Wire up recursive inspection callback for ArchiveExtractor
+        WireUpArchiveCallback();
+    }
+
+    /// <summary>
+    /// Wires up the recursive inspection callback for ArchiveExtractor
+    /// </summary>
+    private void WireUpArchiveCallback()
+    {
         var archiveExtractor = _extractors.OfType<ArchiveExtractor>().FirstOrDefault();
         if (archiveExtractor != null)
         {
@@ -226,102 +251,6 @@ public class FileInspector
 
     private (string mimeType, double confidence) DetectMimeType(string filePath)
     {
-        try
-        {
-            // Read first few bytes for magic number detection
-            var buffer = new byte[16];
-            using (var stream = File.OpenRead(filePath))
-            {
-                stream.Read(buffer, 0, buffer.Length);
-            }
-
-            var hex = BitConverter.ToString(buffer).Replace("-", "");
-
-            // Check common magic numbers
-            var (detected, conf) = hex switch
-            {
-                var h when h.StartsWith("504B0304") => ("application/zip", 0.95), // ZIP (also XLSX, DOCX, etc.)
-                var h when h.StartsWith("504B0506") => ("application/zip", 0.95),
-                var h when h.StartsWith("25504446") => ("application/pdf", 0.95), // PDF
-                var h when h.StartsWith("D0CF11E0") => ("application/msword", 0.9), // Old Office
-                var h when h.StartsWith("FFD8FF") => ("image/jpeg", 0.95),
-                var h when h.StartsWith("89504E47") => ("image/png", 0.95),
-                var h when h.StartsWith("47494638") => ("image/gif", 0.95),
-                var h when h.StartsWith("424D") => ("image/bmp", 0.9),
-                var h when h.StartsWith("52494646") => ("audio/wav", 0.8), // RIFF
-                var h when h.StartsWith("1F8B08") => ("application/gzip", 0.95),
-                var h when h.StartsWith("377ABCAF") => ("application/x-7z-compressed", 0.95),
-                var h when h.StartsWith("526172") => ("application/vnd.rar", 0.95),
-                var h when h.StartsWith("4D5A") => ("application/x-msdownload", 0.9), // EXE
-                var h when h.StartsWith("7F454C46") => ("application/x-elf", 0.9), // ELF
-                _ => (null, 0.0)
-            };
-
-            if (detected != null)
-            {
-                // Refine ZIP-based formats by extension
-                if (detected == "application/zip")
-                {
-                    var ext = Path.GetExtension(filePath).ToLowerInvariant();
-                    detected = ext switch
-                    {
-                        ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        ".pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                        _ => detected
-                    };
-                }
-                return (detected, conf);
-            }
-
-            // Fallback to extension-based detection
-            var extension = Path.GetExtension(filePath).ToLowerInvariant();
-            var fallbackMime = GetMimeTypeFromExtension(extension);
-            return (fallbackMime, 0.5);
-        }
-        catch
-        {
-            return ("application/octet-stream", 0.0);
-        }
-    }
-
-    private static string GetMimeTypeFromExtension(string extension)
-    {
-        return extension switch
-        {
-            ".txt" => "text/plain",
-            ".html" or ".htm" => "text/html",
-            ".css" => "text/css",
-            ".js" => "application/javascript",
-            ".json" => "application/json",
-            ".xml" => "application/xml",
-            ".csv" => "text/csv",
-            ".md" => "text/markdown",
-            ".pdf" => "application/pdf",
-            ".doc" => "application/msword",
-            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            ".xls" => "application/vnd.ms-excel",
-            ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            ".ppt" => "application/vnd.ms-powerpoint",
-            ".pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            ".jpg" or ".jpeg" => "image/jpeg",
-            ".png" => "image/png",
-            ".gif" => "image/gif",
-            ".bmp" => "image/bmp",
-            ".svg" => "image/svg+xml",
-            ".webp" => "image/webp",
-            ".ico" => "image/x-icon",
-            ".tif" or ".tiff" => "image/tiff",
-            ".mp3" => "audio/mpeg",
-            ".wav" => "audio/wav",
-            ".mp4" => "video/mp4",
-            ".avi" => "video/x-msvideo",
-            ".zip" => "application/zip",
-            ".gz" or ".gzip" => "application/gzip",
-            ".tar" => "application/x-tar",
-            ".rar" => "application/vnd.rar",
-            ".7z" => "application/x-7z-compressed",
-            _ => "application/octet-stream"
-        };
+        return _mimeDetector.Detect(filePath);
     }
 }

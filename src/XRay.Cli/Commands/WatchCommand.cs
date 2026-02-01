@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using XRay.Core;
 using XRay.Core.Models;
 
@@ -9,6 +10,15 @@ namespace XRay.Cli.Commands;
 /// </summary>
 public class WatchCommand : ICommand
 {
+    private readonly IServiceProvider? _serviceProvider;
+
+    public WatchCommand() { }
+
+    public WatchCommand(IServiceProvider serviceProvider)
+    {
+        _serviceProvider = serviceProvider;
+    }
+
     public async Task<int> ExecuteAsync(ParsedArgs args, JsonSerializerOptions jsonOptions)
     {
         if (string.IsNullOrEmpty(args.FilePath))
@@ -43,7 +53,7 @@ public class WatchCommand : ICommand
             Console.Error.WriteLine("\nStopping watcher...");
         };
 
-        var inspector = new FileInspector();
+        var inspector = _serviceProvider?.GetRequiredService<FileInspector>() ?? new FileInspector();
         var options = new ExtractionOptions
         {
             Mode = (args.Mode ?? "summary").ToLowerInvariant() switch
