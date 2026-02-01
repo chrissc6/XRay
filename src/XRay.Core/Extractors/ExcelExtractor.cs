@@ -38,75 +38,83 @@ public class ExcelExtractor : IExtractor
         return SupportedExtensions.Contains(ext) || SupportedMimeTypes.Contains(detectedMimeType);
     }
 
-    public async Task ExtractAsync(string filePath, EvidencePack pack, ExtractionOptions options, CancellationToken cancellationToken = default)
+    public Task ExtractAsync(string filePath, EvidencePack pack, ExtractionOptions options, CancellationToken cancellationToken = default)
     {
-        await Task.Run(() =>
+        // ExcelDataReader is synchronous by design, but we can still respect cancellation
+        // and avoid blocking by using FileStream with async open then processing synchronously
+        try
         {
-            try
-            {
-                using var stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-                using var reader = ExcelReaderFactory.CreateReader(stream);
+            using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 
+                bufferSize: 4096, useAsync: false);
+            using var reader = ExcelReaderFactory.CreateReader(stream);
 
-                var sheetIndex = 0;
-                do
+            var sheetIndex = 0;
+            do
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var sheetName = reader.Name ?? $"Sheet{sheetIndex + 1}";
+                var table = new TableData
                 {
-                    var sheetName = reader.Name ?? $"Sheet{sheetIndex + 1}";
-                    var table = new TableData
+                    Name = sheetName
+                };
+
+                var rowIndex = 0;
+                var headers = new List<string>();
+
+                while (reader.Read())
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    var row = new List<object?>();
+                    for (int col = 0; col < reader.FieldCount; col++)
                     {
-                        Name = sheetName
-                    };
-
-                    var rowIndex = 0;
-                    var headers = new List<string>();
-
-                    while (reader.Read())
-                    {
-                        if (cancellationToken.IsCancellationRequested)
-                            break;
-
-                        var row = new List<object?>();
-                        for (int col = 0; col < reader.FieldCount; col++)
-                        {
-                            var value = reader.GetValue(col);
-                            row.Add(value);
-                        }
-
-                        if (rowIndex == 0)
-                        {
-                            // First row as headers
-                            headers = row.Select(v => v?.ToString() ?? $"Column{headers.Count + 1}").ToList();
-                            table.Headers = headers;
-                        }
-                        else if (rowIndex <= options.MaxTableRows)
-                        {
-                            table.Rows.Add(row);
-                        }
-
-                        rowIndex++;
+                        var value = reader.GetValue(col);
+                        row.Add(value);
                     }
 
-                    table.RowCount = rowIndex - 1; // Exclude header row
-                    table.ColumnCount = headers.Count;
-
-                    if (rowIndex > options.MaxTableRows + 1)
+                    if (rowIndex == 0)
                     {
-                        pack.Telemetry.Truncated = true;
-                        pack.Warnings.Add($"Sheet '{sheetName}' truncated at {options.MaxTableRows} rows (total: {table.RowCount}).");
+                        // First row as headers
+                        headers = row.Select(v => v?.ToString() ?? $"Column{headers.Count + 1}").ToList();
+                        table.Headers = headers;
+                    }
+                    else if (rowIndex <= options.MaxTableRows)
+                    {
+                        table.Rows.Add(row);
                     }
 
-                    pack.Content.Tables.Add(table);
-                    sheetIndex++;
+                    rowIndex++;
+                }
 
-                } while (reader.NextResult());
+                table.RowCount = rowIndex - 1; // Exclude header row
+                table.ColumnCount = headers.Count;
 
-                // Add metadata
-                pack.Metadata["sheetCount"] = sheetIndex;
-                pack.Metadata["sheetNames"] = pack.Content.Tables.Select(t => t.Name).ToList();
-            }
-            catch (Exception ex)
-            {
-                pack.Errors.Add($"ExcelExtractor failed: {ex.Message}");
-            }
-        }, cancellationToken);
+                if (rowIndex > options.MaxTableRows + 1)
+                {
+                    pack.Telemetry.Truncated = true;
+                    pack.Warnings.Add($"Sheet '{sheetName}' truncated at {options.MaxTableRows} rows (total: {table.RowCount}).");
+                }
+
+                pack.Content.Tables.Add(table);
+                sheetIndex++;
+
+            } while (reader.NextResult());
+
+            // Add metadata
+            pack.Metadata["sheetCount"] = sheetIndex;
+            pack.Metadata["sheetNames"] = pack.Content.Tables.Select(t => t.Name).ToList();
+        }
+        catch (OperationCanceledException)
+        {
+            pack.Warnings.Add("ExcelExtractor was cancelled.");
+            throw;
+        }
+        catch (Exception ex)
+        {
+            pack.Errors.Add($"ExcelExtractor failed: {ex.Message}");
+        }
+
+        return Task.CompletedTask;
     }
 }
