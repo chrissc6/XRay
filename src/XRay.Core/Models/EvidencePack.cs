@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json.Serialization;
 
 namespace XRay.Core.Models;
@@ -7,6 +8,20 @@ namespace XRay.Core.Models;
 /// </summary>
 public class EvidencePack
 {
+    /// <summary>
+    /// Schema version for the EvidencePack format. Increment when making breaking changes.
+    /// </summary>
+    [JsonPropertyName("schemaVersion")]
+    [JsonPropertyOrder(-2)]
+    public string SchemaVersion { get; set; } = "1.0";
+
+    /// <summary>
+    /// Version of the XRay tool that generated this pack.
+    /// </summary>
+    [JsonPropertyName("toolVersion")]
+    [JsonPropertyOrder(-1)]
+    public string ToolVersion { get; set; } = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "1.0.0";
+
     [JsonPropertyName("file")]
     public FileDetails File { get; set; } = new();
 
