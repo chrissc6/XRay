@@ -6,11 +6,12 @@ namespace XRay.Mcp;
 
 /// <summary>
 /// Writes a small local record for each MCP tool call without recording file paths or contents.
-/// Set XRAY_MCP_AUDIT_LOG=0 or false to disable it.
+/// Change AuditLoggingEnabled in this file and rebuild to disable it.
 /// </summary>
 internal static class McpUsageAudit
 {
     private const long MaxLogBytes = 1024 * 1024;
+    private static readonly bool AuditLoggingEnabled = true;
     private static readonly object Sync = new();
     private static readonly Encoding Utf8WithoutBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
@@ -82,7 +83,7 @@ internal static class McpUsageAudit
 
     private static void WriteEntry(string tool, long durationMs, string outcome, IEnumerable<string?> inputPaths)
     {
-        if (IsDisabled())
+        if (!AuditLoggingEnabled)
             return;
 
         try
@@ -123,12 +124,5 @@ internal static class McpUsageAudit
         {
             // Audit logging must never interfere with an MCP tool call.
         }
-    }
-
-    private static bool IsDisabled()
-    {
-        var value = Environment.GetEnvironmentVariable("XRAY_MCP_AUDIT_LOG");
-        return string.Equals(value, "0", StringComparison.OrdinalIgnoreCase) ||
-               string.Equals(value, "false", StringComparison.OrdinalIgnoreCase);
     }
 }

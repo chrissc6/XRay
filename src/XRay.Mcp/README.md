@@ -20,7 +20,7 @@ Model Context Protocol is an open standard that enables AI models to interact wi
 
 The MCP server records one small local JSONL entry per tool call at `%LOCALAPPDATA%\XRay\mcp-usage.jsonl`. Entries include the UTC time, tool name, duration, outcome, and file extension(s). File paths, names, and extracted contents are not recorded. The active log is capped at 1 MiB, with one previous log retained as `.1`.
 
-Audit logging is on by default. Set `XRAY_MCP_AUDIT_LOG=0` or `XRAY_MCP_AUDIT_LOG=false` in the MCP server environment to disable it.
+Audit logging is controlled in code and is on by default. To disable it, change `AuditLoggingEnabled` in `McpUsageAudit.cs` to `false` and rebuild. There is no runtime command or environment-variable switch.
 
 ## Building
 
