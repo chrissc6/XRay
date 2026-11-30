@@ -24,11 +24,18 @@ public class XRayTools
     /// Inspect a file and extract its contents, metadata, and structure
     /// </summary>
     [McpServerTool(Name = "xray_inspect", ReadOnly = true), Description("Inspect a file and extract its contents, metadata, and structure. Returns structured data including text, tables, images, and metadata.")]
-    public async Task<string> InspectFile(
+    public Task<string> InspectFile(
         [Description("Absolute path to the file to inspect")] string path,
         [Description("Extraction mode: summary, full, metadata, text, tables, or forensic")] string mode = "summary",
         [Description("Enable OCR for extracting text from images")] bool enableOcr = false,
         CancellationToken cancellationToken = default)
+        => McpUsageAudit.RunAsync("xray_inspect", [path], () => InspectFileCore(path, mode, enableOcr, cancellationToken));
+
+    private async Task<string> InspectFileCore(
+        string path,
+        string mode,
+        bool enableOcr,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(path))
             return JsonSerializer.Serialize(new { error = "Path is required" }, JsonOptions);
@@ -59,13 +66,22 @@ public class XRayTools
     /// Scan a directory and inspect all matching files
     /// </summary>
     [McpServerTool(Name = "xray_scan", ReadOnly = true), Description("Scan a directory and inspect all matching files. Returns a summary of all files found.")]
-    public async Task<string> ScanDirectory(
+    public Task<string> ScanDirectory(
         [Description("Absolute path to the directory to scan")] string path,
         [Description("Scan subdirectories recursively")] bool recursive = true,
         [Description("Include pattern (e.g., *.pdf, *.xlsx)")] string? include = null,
         [Description("Exclude patterns, comma-separated (e.g., node_modules,bin)")] string? exclude = null,
         [Description("Maximum number of files to inspect")] int maxFiles = 100,
         CancellationToken cancellationToken = default)
+        => McpUsageAudit.RunAsync("xray_scan", [include], () => ScanDirectoryCore(path, recursive, include, exclude, maxFiles, cancellationToken));
+
+    private async Task<string> ScanDirectoryCore(
+        string path,
+        bool recursive,
+        string? include,
+        string? exclude,
+        int maxFiles,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(path))
             return JsonSerializer.Serialize(new { error = "Path is required" }, JsonOptions);
@@ -150,10 +166,16 @@ public class XRayTools
     /// Compare two files and show differences
     /// </summary>
     [McpServerTool(Name = "xray_diff", ReadOnly = true), Description("Compare two files and show the differences between them.")]
-    public async Task<string> DiffFiles(
+    public Task<string> DiffFiles(
         [Description("Path to the first file")] string file1,
         [Description("Path to the second file")] string file2,
         CancellationToken cancellationToken = default)
+        => McpUsageAudit.RunAsync("xray_diff", [file1, file2], () => DiffFilesCore(file1, file2, cancellationToken));
+
+    private async Task<string> DiffFilesCore(
+        string file1,
+        string file2,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(file1) || string.IsNullOrWhiteSpace(file2))
             return JsonSerializer.Serialize(new { error = "Both file1 and file2 are required" }, JsonOptions);
@@ -188,10 +210,16 @@ public class XRayTools
     /// Validate a file against rules
     /// </summary>
     [McpServerTool(Name = "xray_validate", ReadOnly = true), Description("Validate a file against a set of rules. Returns validation results with pass/fail status.")]
-    public async Task<string> ValidateFile(
+    public Task<string> ValidateFile(
         [Description("Path to the file to validate")] string path,
         [Description("Built-in ruleset: basic, excel, or document")] string ruleset = "basic",
         CancellationToken cancellationToken = default)
+        => McpUsageAudit.RunAsync("xray_validate", [path], () => ValidateFileCore(path, ruleset, cancellationToken));
+
+    private async Task<string> ValidateFileCore(
+        string path,
+        string ruleset,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(path))
             return JsonSerializer.Serialize(new { error = "Path is required" }, JsonOptions);
@@ -226,9 +254,14 @@ public class XRayTools
     /// Get file metadata only (fast inspection)
     /// </summary>
     [McpServerTool(Name = "xray_metadata", ReadOnly = true), Description("Get file metadata only. This is faster than full inspection and returns file type, size, hash, and basic properties.")]
-    public async Task<string> GetMetadata(
+    public Task<string> GetMetadata(
         [Description("Absolute path to the file")] string path,
         CancellationToken cancellationToken = default)
+        => McpUsageAudit.RunAsync("xray_metadata", [path], () => GetMetadataCore(path, cancellationToken));
+
+    private async Task<string> GetMetadataCore(
+        string path,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(path))
             return JsonSerializer.Serialize(new { error = "Path is required" }, JsonOptions);

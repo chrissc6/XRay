@@ -16,6 +16,12 @@ Model Context Protocol is an open standard that enables AI models to interact wi
 | `xray_validate` | Validate a file against a ruleset |
 | `xray_metadata` | Get file metadata only (fast inspection) |
 
+## MCP Usage Audit Log
+
+The MCP server records one small local JSONL entry per tool call at `%LOCALAPPDATA%\XRay\mcp-usage.jsonl`. Entries include the UTC time, tool name, duration, outcome, and file extension(s). File paths, names, and extracted contents are not recorded. The active log is capped at 1 MiB, with one previous log retained as `.1`.
+
+Audit logging is on by default. Set `XRAY_MCP_AUDIT_LOG=0` or `XRAY_MCP_AUDIT_LOG=false` in the MCP server environment to disable it.
+
 ## Building
 
 ```bash
